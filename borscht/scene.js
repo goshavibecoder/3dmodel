@@ -19,31 +19,22 @@ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribu
 const bowl=mesh(dish,geo,0xf2e5cb);bowl.material.side=T.DoubleSide;
 const surface=3.72;
 cylinder(dish,0x991d32,3.68,3.60,.14,0,surface-.07,0,112).material.roughness=.24;
-// One scene unit represents 2 cm.
-for (const [x,z,angle] of [[-1.42,-.80,-.60],[1.45,.56,1.12]]) {
- const carrot=item(x,surface+.38,z,angle);
- const axis=new T.Group();
- carrot.add(axis);
- axis.rotation.z=Math.PI/2;
- const radius=.5, cylinderHeight=1, coneHeight=1;
- cylinder(axis,0xf78326,radius,radius,cylinderHeight,0,-cylinderHeight/2,0,64);
- mesh(axis,new T.ConeGeometry(radius,coneHeight,64),0xe76216,0,coneHeight/2,0);
-}
-for (const [x,z,tilt] of [[-2.10,.94,1.8],[.15,-.25,.30],[.77,1.85,1.05]]) {
- const potato=item(x,surface+.14,z);
- potato.rotation.x=-tilt;
- const radius=.5;
- mesh(potato,new T.SphereGeometry(radius,64,32,0,2*Math.PI,0,Math.PI/2),0xf0c670);
- const cut=mesh(potato,new T.CircleGeometry(radius,64),0xffdf95);
- cut.rotation.x=Math.PI/2;
-}
-for (const [x,z,angle] of [[-.24,-2.15,.30],[1.90,-1.29,-.5],[-1.14,1.86,.55]]) {
- const beet=item(x,surface+.15,z,angle);
- mesh(beet,new T.BoxGeometry(1,.5,.5),0xa82549);
-}
-for (const [x,z] of [[-.64,.82],[.04,2.60],[-2.57,-.45],[.80,-1.53]]) {
- const pea=item(x,surface+.15,z);
- mesh(pea,new T.SphereGeometry(.25,32,20),0x76a943);
+// One scene unit represents 20 mm.
+const ingredients=[
+ ['onion',0xffeac6,[[-2.06,.90,.2,-1.6],[.30,-1.28,.5,-.50]]],
+ ['carrot',0xf07924,[[-1.46,-.83,-.68,1.48],[1.57,.70,.96,1.45]]],
+ ['beet',0xb82e50,[[1.98,-1.13,.80,1.25],[-.42,1.97,-.70,1.32]]],
+ ['potato',0xf0c878,[[.00,.22,.58,1.55],[-2.10,-1.78,1.12,1.42]]],
+ ['salo',0xffd9c6,[[.85,2.28,.65,.12],[-.22,-2.37,-.52,.13]]]
+];
+for(const [name,color,placements] of ingredients){
+ const geometry=ingredientGeometry(T,name);
+ geometry.scale(.05,.05,.05);
+ for(const [x,z,yaw,tilt] of placements){
+  const g=item(x,surface+.22,z,yaw);
+  const food=mesh(g,geometry,color);
+  food.rotation.x=tilt;
+ }
 }
 const picks=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),offset=new T.Vector3(), touches=new Map();
 let yaw=.25,pitch=.80,zoom=1,active=null,mode='drag',distance=0;

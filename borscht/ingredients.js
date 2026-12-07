@@ -17,6 +17,6 @@ function ingredientGeometry(T, name) {
   case 'potato':
    return profile([...arc(10,-8,-Math.PI/2,0),...arc(10,8,0,Math.PI/2)]);
   case 'salo':
-   return new T.BoxGeometry(24,10,14);
+   return new T.BoxGeometry(24,12,12);
  }
 }

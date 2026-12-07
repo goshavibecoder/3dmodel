@@ -11,17 +11,17 @@ function mesh(parent,geometry,color,x=0,y=0,z=0,roughness=.55){
 function item(x,y,z,rot=0){
  const g=new T.Group();dish.add(g);g.position.set(x,y,z);g.rotation.y=rot;movable.push(g);return g;
 }
-const {geometry,inside,outside,rimHeight}=deepBowlGeometry(T);
+const {geometry,floorAt}=await loadOriginalBowl(T);
 const bowl=mesh(dish,geometry,0xffffff);
 bowl.material.vertexColors=true;
+bowl.material.metalness=.5;
+bowl.material.roughness=.5;
+bowl.material.side=T.DoubleSide;
 function restOnBowl(group){
  const {x,z}=group.position;
  let height=-Infinity;
  for(const v of group.userData.vertices){
-  const radiusSquared=(x+v.x)**2+(z+v.z)**2;
-  let floor=0;
-  if(radiusSquared<=inside**2) floor=rimHeight-Math.sqrt(inside**2-radiusSquared);
-  else if(radiusSquared<=outside**2) floor=rimHeight+.11;
+  const floor=floorAt(x+v.x,z+v.z);
   height=Math.max(height,floor-v.y);
  }
  group.position.y=height;

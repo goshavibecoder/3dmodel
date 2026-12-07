@@ -14,11 +14,11 @@ function cylinder(parent,color,rt,rb,h,x,y,z,n=48){
 function item(x,y,z,rot=0){
  const g=new T.Group();dish.add(g);g.position.set(x,y,z);g.rotation.y=rot;movable.push(g);initial.set(g,g.position.clone());return g;
 }
-const raw=await (await fetch('bowl.bin')).arrayBuffer(), count=new DataView(raw).getUint32(0,true);
-const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(raw,4,count*3),3));geo.setIndex(new T.BufferAttribute(new Uint16Array(raw,4+count*12),1));geo.computeVertexNormals();
-const bowl=mesh(dish,geo,0xf2e5cb);bowl.material.side=T.DoubleSide;
-const surface=3.72;
-cylinder(dish,0x991d32,3.68,3.60,.14,0,surface-.07,0,112).material.roughness=.24;
+const {geometry,inside,rimHeight}=deepBowlGeometry(T);
+mesh(dish,geometry,0xf2e5cb);
+const surface=rimHeight-1.55;
+const liquidRadius=y=>Math.sqrt(inside**2-(rimHeight-y)**2);
+cylinder(dish,0x991d32,liquidRadius(surface),liquidRadius(surface-.14),.14,0,surface-.07,0,128).material.roughness=.24;
 // One scene unit represents 20 mm.
 const ingredients=[
  ['onion',0xffeac6,[[-2.06,.90,.2,-1.6],[.30,-1.28,.5,-.50]]],
@@ -37,7 +37,7 @@ for(const [name,color,placements] of ingredients){
  }
 }
 const picks=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),offset=new T.Vector3(), touches=new Map();
-let yaw=.25,pitch=.80,zoom=1,active=null,mode='drag',distance=0;
+let yaw=.25,pitch=.91,zoom=1,active=null,mode='drag',distance=0;
 function render(){
  const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
  const radius=zoom*Math.max(15.7,15.3/camera.aspect);
@@ -65,6 +65,6 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{touches.delete(e.pointerId);active=null;};
 canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(e.deltaY*.001),.55,2.4);render();};
-document.querySelector('#reset').onclick=()=>{dish.position.set(0,0,0);for(const [g,p] of initial)g.position.copy(p);yaw=.25;pitch=.80;zoom=1;render();};
+document.querySelector('#reset').onclick=()=>{dish.position.set(0,0,0);for(const [g,p] of initial)g.position.copy(p);yaw=.25;pitch=.91;zoom=1;render();};
 addEventListener('resize',render);render();
 })();

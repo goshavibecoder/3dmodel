@@ -1,5 +1,5 @@
 async function loadOriginalBowl(T) {
- const response=await fetch('original-bowl-red.glb');
+ const response=await fetch('original-bowl-red.glb?v=7');
  if(!response.ok) throw Error('Bowl asset unavailable');
  const raw=await response.arrayBuffer(), jsonSize=new DataView(raw).getUint32(12,true);
  const model=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,20,jsonSize)));

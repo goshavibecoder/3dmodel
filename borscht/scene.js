@@ -14,8 +14,8 @@ function item(x,y,z,rot=0){
 const {geometry,floorAt}=await loadOriginalBowl(T);
 const bowl=mesh(dish,geometry,0xffffff);
 bowl.material.vertexColors=true;
-bowl.material.metalness=.5;
-bowl.material.roughness=.5;
+bowl.material.metalness=0;
+bowl.material.roughness=.55;
 bowl.material.side=T.DoubleSide;
 function restOnBowl(group){
  const {x,z}=group.position;

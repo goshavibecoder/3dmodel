@@ -28,25 +28,23 @@ function restOnBowl(group){
 }
 // One scene unit represents 20 mm.
 const ingredients=[
- ['onion',0xffeac6,[[-2.06,.90,.2,-1.6],[.30,-1.28,.5,-.50]]],
- ['carrot',0xf07924,[[-1.46,-.83,-.68,1.48],[1.57,.70,.96,1.45]]],
- ['beet',0xb82e50,[[1.98,-1.13,.80,1.25],[-.42,1.97,-.70,1.32]]],
- ['potato',0xf0c878,[[.00,.22,.58,1.55],[-2.10,-1.78,1.12,1.42]]],
- ['salo',0xffd9c6,[[.85,2.28,.65,.12],[-.22,-2.37,-.52,.13]]]
+ ['onion',0xffeac6,-1.88,1.31,0,.1],
+ ['carrot',0xf07924,1.46,-1.46,.15,.10],
+ ['beet',0xb82e50,-1.48,-1.05,0,Math.PI],
+ ['potato',0xf0c878,1.86,1.17,.12,.42],
+ ['salo',0xffd9c6,-.21,2.25,-.16,.05]
 ];
-for(const [name,color,placements] of ingredients){
+for(const [name,color,x,z,yaw,tilt] of ingredients){
  const geometry=ingredientGeometry(T,name);
  geometry.scale(.05,.05,.05);
- for(const [x,z,yaw,tilt] of placements){
-  const g=item(x,0,z,yaw);
-  const food=mesh(g,geometry,color);
-  food.rotation.x=tilt;
-  const vertices=geometry.attributes.position;
-  g.userData.vertices=Array.from({length:vertices.count},(_,i)=>
-   new T.Vector3().fromBufferAttribute(vertices,i).applyQuaternion(food.quaternion).applyQuaternion(g.quaternion));
-  restOnBowl(g);
-  initial.set(g,g.position.clone());
- }
+ const g=item(x,0,z,yaw);
+ const food=mesh(g,geometry,color);
+ food.rotation.x=tilt;
+ const vertices=geometry.attributes.position;
+ g.userData.vertices=Array.from({length:vertices.count},(_,i)=>
+  new T.Vector3().fromBufferAttribute(vertices,i).applyQuaternion(food.quaternion).applyQuaternion(g.quaternion));
+ restOnBowl(g);
+ initial.set(g,g.position.clone());
 }
 const picks=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),offset=new T.Vector3(), touches=new Map();
 let yaw=.25,pitch=1.03,zoom=1,active=null,mode='drag',distance=0;

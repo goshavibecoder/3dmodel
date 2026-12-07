@@ -8,17 +8,24 @@ const lamp=new T.DirectionalLight(0xfff9ed,2.6);lamp.position.set(-5,10,5);scene
 function mesh(parent,geometry,color,x=0,y=0,z=0,roughness=.55){
  const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness}));m.position.set(x,y,z);parent.add(m);return m;
 }
-function cylinder(parent,color,rt,rb,h,x,y,z,n=48){
- return mesh(parent,new T.CylinderGeometry(rt,rb,h,n),color,x,y,z);
-}
 function item(x,y,z,rot=0){
- const g=new T.Group();dish.add(g);g.position.set(x,y,z);g.rotation.y=rot;movable.push(g);initial.set(g,g.position.clone());return g;
+ const g=new T.Group();dish.add(g);g.position.set(x,y,z);g.rotation.y=rot;movable.push(g);return g;
 }
-const {geometry,inside,rimHeight}=deepBowlGeometry(T);
-mesh(dish,geometry,0xf2e5cb);
-const surface=rimHeight-1.55;
-const liquidRadius=y=>Math.sqrt(inside**2-(rimHeight-y)**2);
-cylinder(dish,0x991d32,liquidRadius(surface),liquidRadius(surface-.14),.14,0,surface-.07,0,128).material.roughness=.24;
+const {geometry,inside,outside,rimHeight}=deepBowlGeometry(T);
+const bowl=mesh(dish,geometry,0xffffff);
+bowl.material.vertexColors=true;
+function restOnBowl(group){
+ const {x,z}=group.position;
+ let height=-Infinity;
+ for(const v of group.userData.vertices){
+  const radiusSquared=(x+v.x)**2+(z+v.z)**2;
+  let floor=0;
+  if(radiusSquared<=inside**2) floor=rimHeight-Math.sqrt(inside**2-radiusSquared);
+  else if(radiusSquared<=outside**2) floor=rimHeight+.11;
+  height=Math.max(height,floor-v.y);
+ }
+ group.position.y=height;
+}
 // One scene unit represents 20 mm.
 const ingredients=[
  ['onion',0xffeac6,[[-2.06,.90,.2,-1.6],[.30,-1.28,.5,-.50]]],
@@ -31,13 +38,18 @@ for(const [name,color,placements] of ingredients){
  const geometry=ingredientGeometry(T,name);
  geometry.scale(.05,.05,.05);
  for(const [x,z,yaw,tilt] of placements){
-  const g=item(x,surface+.22,z,yaw);
+  const g=item(x,0,z,yaw);
   const food=mesh(g,geometry,color);
   food.rotation.x=tilt;
+  const vertices=geometry.attributes.position;
+  g.userData.vertices=Array.from({length:vertices.count},(_,i)=>
+   new T.Vector3().fromBufferAttribute(vertices,i).applyQuaternion(food.quaternion).applyQuaternion(g.quaternion));
+  restOnBowl(g);
+  initial.set(g,g.position.clone());
  }
 }
 const picks=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),offset=new T.Vector3(), touches=new Map();
-let yaw=.25,pitch=.91,zoom=1,active=null,mode='drag',distance=0;
+let yaw=.25,pitch=1.03,zoom=1,active=null,mode='drag',distance=0;
 function render(){
  const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
  const radius=zoom*Math.max(15.7,15.3/camera.aspect);
@@ -59,12 +71,12 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  const prev=touches.get(e.pointerId);if(!prev)return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(touches.size===2){const now=gap();if(distance&&now)zoom=T.MathUtils.clamp(zoom*distance/now,.55,2.4);distance=now;}
- else if(active){ray(e);if(picks.ray.intersectPlane(plane,hit)){hit.add(offset);if(active!==dish)dish.worldToLocal(hit);active.position.x=T.MathUtils.clamp(hit.x,-7,7);active.position.z=T.MathUtils.clamp(hit.z,-7,7);}}
+ else if(active){ray(e);if(picks.ray.intersectPlane(plane,hit)){hit.add(offset);if(active!==dish)dish.worldToLocal(hit);active.position.x=T.MathUtils.clamp(hit.x,-7,7);active.position.z=T.MathUtils.clamp(hit.z,-7,7);if(active!==dish)restOnBowl(active);}}
  else {yaw-=(e.clientX-prev.x)*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-prev.y)*.008,-1.4,1.54);}
  render();
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{touches.delete(e.pointerId);active=null;};
 canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(e.deltaY*.001),.55,2.4);render();};
-document.querySelector('#reset').onclick=()=>{dish.position.set(0,0,0);for(const [g,p] of initial)g.position.copy(p);yaw=.25;pitch=.91;zoom=1;render();};
+document.querySelector('#reset').onclick=()=>{dish.position.set(0,0,0);for(const [g,p] of initial)g.position.copy(p);yaw=.25;pitch=1.03;zoom=1;render();};
 addEventListener('resize',render);render();
 })();

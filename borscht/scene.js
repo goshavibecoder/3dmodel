@@ -8,9 +8,6 @@ const lamp=new T.DirectionalLight(0xfff9ed,2.6);lamp.position.set(-5,10,5);scene
 function mesh(parent,geometry,color,x=0,y=0,z=0,roughness=.55){
  const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness}));m.position.set(x,y,z);parent.add(m);return m;
 }
-function ell(parent,color,x,y,z,a,b,c){
- const m=mesh(parent,new T.SphereGeometry(1,30,18),color,x,y,z);m.scale.set(a,b,c);return m;
-}
 function cylinder(parent,color,rt,rb,h,x,y,z,n=48){
  return mesh(parent,new T.CylinderGeometry(rt,rb,h,n),color,x,y,z);
 }
@@ -22,26 +19,31 @@ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribu
 const bowl=mesh(dish,geo,0xf2e5cb);bowl.material.side=T.DoubleSide;
 const surface=3.72;
 cylinder(dish,0x991d32,3.68,3.60,.14,0,surface-.07,0,112).material.roughness=.24;
-for(const [x,z,rot] of [[-1.38,-.67,-.67],[1.56,.47,1.26]]){
- const g=item(x,surface+.15,z,rot),root=new T.Group();g.add(root);root.rotation.z=1.34;
- cylinder(root,0xef711d,.40,.018,1.72,0,0,0);
- for(let i=0;i<3;i++){const h=new T.Group();root.add(h);h.position.y=.85;h.rotation.z=(i-1)*.39;h.rotation.x=(1-i)*.22;ell(h,0x50762d,0,.19,0,.075,.32,.085);}
+// One scene unit represents 2 cm.
+for (const [x,z,angle] of [[-1.42,-.80,-.60],[1.45,.56,1.12]]) {
+ const carrot=item(x,surface+.38,z,angle);
+ const axis=new T.Group();
+ carrot.add(axis);
+ axis.rotation.z=Math.PI/2;
+ const radius=.5, cylinderHeight=1, coneHeight=1;
+ cylinder(axis,0xf78326,radius,radius,cylinderHeight,0,-cylinderHeight/2,0,64);
+ mesh(axis,new T.ConeGeometry(radius,coneHeight,64),0xe76216,0,coneHeight/2,0);
 }
-for(const [x,z,r] of [[.83,-1.28,.12],[-.64,1.62,.28]]){
- const g=item(x,surface+.11,z);g.rotation.z=r;
- cylinder(g,0xec6b23,.47,.47,.23,0,0,0);cylinder(g,0xffa444,.25,.25,.012,0,.12,0);
+for (const [x,z,tilt] of [[-2.10,.94,1.8],[.15,-.25,.30],[.77,1.85,1.05]]) {
+ const potato=item(x,surface+.14,z);
+ potato.rotation.x=-tilt;
+ const radius=.5;
+ mesh(potato,new T.SphereGeometry(radius,64,32,0,2*Math.PI,0,Math.PI/2),0xf0c670);
+ const cut=mesh(potato,new T.CircleGeometry(radius,64),0xffdf95);
+ cut.rotation.x=Math.PI/2;
 }
-for(const [x,z,r] of [[-2.15,.74,.45],[.30,-.28,-.52],[1.14,1.76,.22]]){
- const g=item(x,surface+.16,z,r);const m=mesh(g,new T.CylinderGeometry(.56,.66,.55,4),0xf6cd80);m.scale.z=.77;m.rotation.z=.16;
+for (const [x,z,angle] of [[-.24,-2.15,.30],[1.90,-1.29,-.5],[-1.14,1.86,.55]]) {
+ const beet=item(x,surface+.15,z,angle);
+ mesh(beet,new T.BoxGeometry(1,.5,.5),0xa82549);
 }
-for(const [x,z,r] of [[-.34,-1.9,.36],[1.98,-1.1,-.7],[-1.35,1.60,.7]]){
- const g=item(x,surface+.13,z,r);const m=mesh(g,new T.BoxGeometry(.96,.33,.34),0xa52e50);m.rotation.z=.12;
-}
-for(const [x,z] of [[-.45,.67],[.27,2.50],[-2.40,-.51]]){
- const g=item(x,surface+.10,z);ell(g,0x77aa46,0,0,0,.25,.24,.25);
-}
-for(const [x,z,r] of [[.16,-.96,.8],[1.94,1.22,.23],[-1.82,-1.62,-.8]]){
- const g=item(x,surface+.12,z,r);for(let i=-1;i<=1;i++){const leaf=ell(g,0x507e38,i*.14,0,.02,.11,.05,.32);leaf.rotation.y=i*.65;}
+for (const [x,z] of [[-.64,.82],[.04,2.60],[-2.57,-.45],[.80,-1.53]]) {
+ const pea=item(x,surface+.15,z);
+ mesh(pea,new T.SphereGeometry(.25,32,20),0x76a943);
 }
 const picks=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),offset=new T.Vector3(), touches=new Map();
 let yaw=.25,pitch=.80,zoom=1,active=null,mode='drag',distance=0;
